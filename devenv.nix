@@ -15,7 +15,7 @@
       statix = true;
       endOfFileFixer = true;
       trailingWhitespace = true;
-      gitleaks = true;
+      betterleaks = true;
     };
   };
 
