@@ -8,14 +8,14 @@ filter = '''finding["secret"] endsWith "EXAMPLE" || len(uniq(split(finding["secr
 [[rules]]
 id = "unpaired-alibaba-access-key-id"
 description = "alibaba-access-key-id without its companion credential"
-regex = '''\b(LTAI(?i)[a-z0-9]{20})(?:[\x60'"\s;]|\\[nr]|$)'''
+regex = '''\b(LTAI[A-Za-z0-9]{17,21})\b'''
 keywords = ["ltai"]
 filter = '''len(uniq(split(finding["secret"], ""))) <= 6'''
 
 [[rules]]
 id = "unpaired-artifactory-api-key"
 description = "artifactory-api-key without its companion credential"
-regex = '''\bAKCp[A-Za-z0-9]{69}\b'''
+regex = '''\bAKCp[A-Za-z0-9]{68,70}\b'''
 keywords = ["akcp"]
 filter = '''len(uniq(split(finding["secret"], ""))) <= 22'''
 
@@ -43,6 +43,6 @@ filter = '''len(uniq(split(finding["secret"], ""))) <= 8'''
 [[rules]]
 id = "unpaired-planetscale-api-token"
 description = "planetscale-api-token without its companion credential"
-regex = '''\b(pscale_tkn_(?i)[\w=\.-]{32,64})(?:[\x60'"\s;]|\\[nr]|$)'''
+regex = '''\b(pscale_tkn_(?i)[\w=\.-]{32,64})(?:\\?['"\x60]|[\s;)]|\\[nr]|$)'''
 keywords = ["pscale_tkn_"]
 filter = '''len(uniq(split(finding["secret"], ""))) <= 12'''

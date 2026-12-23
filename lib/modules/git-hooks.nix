@@ -87,7 +87,7 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = !cfg.betterleaks || lib.versionAtLeast pkgs.betterleaks.version "1.10";
+        assertion = !cfg.betterleaks || lib.versionAtLeast (pkgs.betterleaks.version or "0") "1.10";
         message = "features.git-hooks.betterleaks needs Betterleaks 1.10 or later. Update the nixpkgs input.";
       }
     ];
