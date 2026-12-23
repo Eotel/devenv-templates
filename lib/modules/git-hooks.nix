@@ -19,8 +19,13 @@ let
           break
         fi
       done
-      { printf '[extend]\n%s\n\n' "$extend"; cat ${./betterleaks-unpaired.toml}; } >"$work/config.toml"
-      args=(--config "$work/config.toml" --redact --no-banner)
+      config="$work/config.toml"
+      if [ "$extend" != 'useDefault = true' ] && awk '/^[[:space:]]*\[/ { inside = /\[extend\]/ } inside && /^[[:space:]]*path[[:space:]]*=/ { found = 1 } END { exit !found }' "$candidate"; then
+        config="$candidate"
+      else
+        { printf '[extend]\n%s\n\n' "$extend"; cat ${./betterleaks-unpaired.toml}; } >"$config"
+      fi
+      args=(--config "$config" --redact --no-banner)
     ''
     + (
       if lib.versionAtLeast pkgs.betterleaks.version "2" then
@@ -30,7 +35,7 @@ let
         ''
       else
         ''
-          ${pkgs.betterleaks}/bin/betterleaks git --pre-commit --staged "''${args[@]}" .
+          ${pkgs.betterleaks}/bin/betterleaks git --pre-commit --staged --verbose "''${args[@]}" .
         ''
     )
   );
@@ -79,7 +84,7 @@ in
     betterleaks = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Scan staged content for secrets with Betterleaks. Reads .betterleaks.toml, or .gitleaks.toml when that is the only config.";
+      description = "Scan staged content for secrets with Betterleaks. Reads .betterleaks.toml, or .gitleaks.toml when that is the only config. A config that extends another file is used as is, without the module's additional token rules.";
     };
   };
 
