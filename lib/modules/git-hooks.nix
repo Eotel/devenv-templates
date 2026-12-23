@@ -12,19 +12,15 @@ let
       set -euo pipefail
       work=$(mktemp -d)
       trap 'rm -rf "$work"' EXIT
-      extend='useDefault = true'
+      config="$work/config.toml"
+      printf '[extend]\nuseDefault = true\n' >"$config"
       for candidate in .betterleaks.toml .gitleaks.toml; do
         if [ -f "$candidate" ]; then
-          extend="path = \"$candidate\""
+          cp "$candidate" "$config"
           break
         fi
       done
-      config="$work/config.toml"
-      if [ "$extend" != 'useDefault = true' ] && awk '/^[[:space:]]*\[/ { inside = /\[extend\]/ } inside && /^[[:space:]]*path[[:space:]]*=/ { found = 1 } END { exit !found }' "$candidate"; then
-        config="$candidate"
-      else
-        { printf '[extend]\n%s\n\n' "$extend"; cat ${./betterleaks-unpaired.toml}; } >"$config"
-      fi
+      { echo; cat ${./betterleaks-unpaired.toml}; } >>"$config"
       args=(--config "$config" --redact --no-banner)
     ''
     + (
@@ -84,7 +80,7 @@ in
     betterleaks = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Scan staged content for secrets with Betterleaks. Reads .betterleaks.toml, or .gitleaks.toml when that is the only config. A config that extends another file is used as is, without the module's additional token rules.";
+      description = "Scan staged content for secrets with Betterleaks. Reads .betterleaks.toml, or .gitleaks.toml when that is the only config.";
     };
   };
 

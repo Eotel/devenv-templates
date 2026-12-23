@@ -10,7 +10,7 @@ id = "unpaired-alibaba-access-key-id"
 description = "alibaba-access-key-id without its companion credential"
 regex = '''\b(LTAI(?i)[a-z0-9]{20})(?:[\x60'"\s;]|\\[nr]|$)'''
 keywords = ["ltai"]
-filter = '''len(uniq(split(finding["secret"], ""))) <= 4'''
+filter = '''len(uniq(split(finding["secret"], ""))) <= 6'''
 
 [[rules]]
 id = "unpaired-artifactory-api-key"
@@ -45,4 +45,4 @@ id = "unpaired-planetscale-api-token"
 description = "planetscale-api-token without its companion credential"
 regex = '''\b(pscale_tkn_(?i)[\w=\.-]{32,64})(?:[\x60'"\s;]|\\[nr]|$)'''
 keywords = ["pscale_tkn_"]
-filter = '''len(uniq(split(finding["secret"], ""))) <= 8'''
+filter = '''len(uniq(split(finding["secret"], ""))) <= 12'''
